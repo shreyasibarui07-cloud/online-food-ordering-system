@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mitti Ki Khushboo – Online Food Ordering</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f6;--surface:#fff;--ink:#14303f;--muted:#5d727d;--line:#d6e0e4;--accent:#e2a21a;--accent-ink:#2a1d00;--danger:#c8283c;--ok:#1d7a4f;--hero:#14303f;--hero-ink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a21;--surface:#15262f;--ink:#e8f0f3;--muted:#9bb0ba;--line:#27404c;--hero:#0a1419;--danger:#ff6b7d;--ok:#4cc38a}}
+:root[data-theme="dark"]{--bg:#0d1a21;--surface:#15262f;--ink:#e8f0f3;--muted:#9bb0ba;--line:#27404c;--hero:#0a1419;--danger:#ff6b7d;--ok:#4cc38a}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:var(--hero);color:var(--hero-ink);padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;flex:1}
+header .tab{background:none;border:0;color:inherit;padding:6px 10px;border-radius:8px;opacity:.8}
+header .tab[aria-current="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.cartbtn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:8px 14px;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:900px){main.two{grid-template-columns:1fr 340px}.cartbtn{display:none}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tools input{flex:1 1 180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.item .em{font-size:2.4rem;line-height:1}
+.item h3{margin:0;font-size:1.05rem}
+.item p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.veg,.nv{display:inline-block;width:12px;height:12px;border:2px solid var(--ok);border-radius:3px;vertical-align:middle;margin-right:6px;position:relative}
+.nv{border-color:var(--danger)}
+.veg::after,.nv::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--ok)}
+.nv::after{background:var(--danger)}
+.add{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:6px 14px;font-weight:600}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.qty button{background:none;border:0;width:30px;height:30px;font-size:1.1rem}
+.qty span{min-width:26px;text-align:center}
+aside.cart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start}
+aside.cart h2{margin:0 0 8px;font-size:1.15rem}
+@media(max-width:899px){aside.cart{position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;z-index:10;transform:translateY(110%);transition:transform .25s;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}aside.cart.open{transform:none}}
+@media(min-width:900px){aside.cart{position:sticky;top:80px}}
+.line{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);align-items:center}
+.sum div{display:flex;justify-content:space-between;padding:2px 0;color:var(--muted)}
+.sum .total{color:var(--ink);font-weight:800;font-size:1.1rem;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.primary{width:100%;margin-top:10px;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:12px;font-weight:600}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.coupon{display:flex;gap:6px;margin:10px 0 4px}
+.coupon input{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.coupon button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:0 12px}
+.msg{font-size:.85rem;min-height:1.2em}.msg.bad{color:var(--danger)}.msg.good{color:var(--ok)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+form label{display:block;margin:10px 0 4px;font-weight:600}
+form input,form select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.err{color:var(--danger);font-size:.85rem}
+.steps{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.steps li{display:flex;gap:10px;align-items:center;color:var(--muted)}
+.steps li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.steps li.done{color:var(--ink)}.steps li.done::before{background:var(--ok);border-color:var(--ok)}
+.empty{color:var(--muted);padding:12px 0}
+.hero{background:var(--hero);color:var(--hero-ink);border-radius:14px;padding:18px;margin-bottom:14px}
+.hero h2{margin:0 0 4px;font-size:1.6rem;letter-spacing:-.02em}.hero p{margin:0;opacity:.8}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mitti Ki Khushboo</h1>
+  <button class="tab" id="tabMenu" aria-current="true">Menu</button>
+  <button class="tab" id="tabOrders">My orders</button>
+  <button class="cartbtn" id="cartBtn">Cart (0)</button>
+</header>
+<main id="main" class="two"></main>
+
+<script>
+"use strict";
+/* ---------- Data ---------- */
+const MENU = [
+  {id:1,name:"Kolkata Chicken Biryani",cat:"Mains",price:260,em:"🍛",veg:false,desc:"Fragrant rice, tender chicken, potato and egg."},
+  {id:2,name:"Paneer Butter Masala",cat:"Mains",price:220,em:"🧈",veg:true,desc:"Cottage cheese in a creamy tomato gravy."},
+  {id:3,name:"Kosha Mangsho & Luchi",cat:"Mains",price:310,em:"🍖",veg:false,desc:"Slow-cooked mutton with fluffy fried bread."},
+  {id:4,name:"Dal Tadka & Jeera Rice",cat:"Mains",price:150,em:"🍚",veg:true,desc:"Yellow lentils tempered with garlic and cumin."},
+  {id:5,name:"Kathi Roll (Egg)",cat:"Snacks",price:90,em:"🌯",veg:false,desc:"Paratha wrapped around egg, onion and chutney."},
+  {id:6,name:"Veg Momos (8 pcs)",cat:"Snacks",price:80,em:"🥟",veg:true,desc:"Steamed dumplings with spicy red chutney."},
+  {id:7,name:"Samosa Chaat",cat:"Snacks",price:70,em:"🥙",veg:true,desc:"Crushed samosa, yoghurt, tamarind and sev."},
+  {id:8,name:"Fish Fry",cat:"Snacks",price:180,em:"🐟",veg:false,desc:"Crisp bhetki fillet with kasundi."},
+  {id:9,name:"Rosogolla (4 pcs)",cat:"Desserts",price:80,em:"🍥",veg:true,desc:"Soft chhena balls in light sugar syrup."},
+  {id:10,name:"Mishti Doi",cat:"Desserts",price:60,em:"🍮",veg:true,desc:"Sweetened clay-pot yoghurt."},
+  {id:11,name:"Masala Chai",cat:"Drinks",price:30,em:"☕",veg:true,desc:"Ginger and cardamom tea."},
+  {id:12,name:"Mango Lassi",cat:"Drinks",price:70,em:"🥭",veg:true,desc:"Chilled yoghurt and Alphonso mango."},
+  {id:13,name:"Butter Naan (2 pcs)",cat:"Mains",price:50,em:"🫓",veg:true,desc:"Soft tandoor bread brushed with butter."},
+  {id:14,name:"Butter Chicken",cat:"Mains",price:280,em:"🍗",veg:false,desc:"Tandoori chicken in a rich tomato-cream sauce."},
+  {id:15,name:"Chole Bhature",cat:"Mains",price:120,em:"🫘",veg:true,desc:"Spiced chickpeas with puffed fried bread."},
+  {id:16,name:"Veg Thali",cat:"Mains",price:190,em:"🍽️",veg:true,desc:"Dal, two sabzis, roti, rice, salad and sweet."},
+  {id:17,name:"Egg Fried Rice",cat:"Mains",price:140,em:"🍳",veg:false,desc:"Wok-tossed rice with egg and spring onion."},
+  {id:18,name:"Aloo Tikki (4 pcs)",cat:"Snacks",price:60,em:"🥔",veg:true,desc:"Crisp potato patties with mint chutney."},
+  {id:19,name:"Chicken Tikka",cat:"Snacks",price:210,em:"🍢",veg:false,desc:"Yoghurt-marinated chicken grilled in a tandoor."},
+  {id:20,name:"Pav Bhaji",cat:"Snacks",price:110,em:"🍞",veg:true,desc:"Buttery mashed vegetable curry with toasted pav."},
+  {id:21,name:"Gulab Jamun (3 pcs)",cat:"Desserts",price:70,em:"🍡",veg:true,desc:"Warm milk dumplings in cardamom syrup."},
+  {id:22,name:"Kulfi Falooda",cat:"Desserts",price:90,em:"🍨",veg:true,desc:"Dense Indian ice cream with vermicelli and rose syrup."},
+  {id:23,name:"Fresh Lime Soda",cat:"Drinks",price:40,em:"🍋",veg:true,desc:"Sweet, salty or mixed, served over ice."},
+  {id:24,name:"Cold Coffee",cat:"Drinks",price:80,em:"🧋",veg:true,desc:"Chilled milk coffee blended with ice cream."}
+];
+const CATS = ["All", ...new Set(MENU.map(m => m.cat))];
+const COUPONS = {
+  WELCOME10: {label:"10% off your order", apply:(sub) => ({discount: Math.round(sub*0.10), freeDelivery:false})},
+  FREEDEL:   {label:"Free delivery on orders above ₹300", min:300, apply:() => ({discount:0, freeDelivery:true})}
+};
+const DELIVERY_FEE = 40, GST = 0.05;
+const STEPS = ["Order placed","Preparing your food","Out for delivery","Delivered"];
+
+/* ---------- State ---------- */
+const state = {view:"menu", cat:"All", q:"", cart:{}, coupon:null, couponMsg:"", cartOpen:false, tracking:null};
+let timer = null;
+
+/* ---------- Storage (safe) ---------- */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+let orders = store.get("tt_orders", []);
+
+/* ---------- Helpers ---------- */
+const $ = (s) => document.querySelector(s);
+const money = (n) => "₹" + n.toLocaleString("en-IN");
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const count = () => Object.values(state.cart).reduce((a,b) => a+b, 0);
+
+function totals(){
+  const sub = Object.entries(state.cart).reduce((s,[id,q]) => s + MENU.find(m => m.id==id).price * q, 0);
+  let discount = 0, free = false;
+  const c = state.coupon && COUPONS[state.coupon];
+  if (c && (!c.min || sub >= c.min)) ({discount, freeDelivery:free} = c.apply(sub));
+  const delivery = (sub === 0 || free) ? 0 : DELIVERY_FEE;
+  const tax = Math.round((sub - discount) * GST);
+  return {sub, discount, delivery, tax, total: sub - discount + delivery + tax};
+}
+
+/* ---------- Cart actions ---------- */
+function change(id, d){
+  const q = (state.cart[id] || 0) + d;
+  if (q <= 0) delete state.cart[id]; else state.cart[id] = q;
+  render();
+}
+function applyCoupon(){
+  const code = $("#cp").value.trim().toUpperCase();
+  const c = COUPONS[code];
+  if (!c){ state.coupon = null; state.couponMsg = "bad|That code isn’t valid."; }
+  else if (c.min && totals().sub < c.min){ state.coupon = null; state.couponMsg = `bad|Add items worth ${money(c.min)} to use ${code}.`; }
+  else { state.coupon = code; state.couponMsg = `good|${code} applied: ${c.label}.`; }
+  render();
+}
+
+/* ---------- Views ---------- */
+function cartHTML(checkout){
+  const t = totals();
+  const lines = Object.entries(state.cart).map(([id,q]) => {
+    const m = MENU.find(x => x.id==id);
+    return `<div class="line"><span>${m.em} ${esc(m.name)}</span>${checkout ? `<span>${q} × ${money(m.price)}</span>` :
+      `<span class="qty"><button data-d="-1" data-id="${id}" aria-label="Remove one ${esc(m.name)}">−</button><span>${q}</span><button data-d="1" data-id="${id}" aria-label="Add one ${esc(m.name)}">+</button></span>`}</div>`;
+  }).join("") || `<p class="empty">Your cart is empty. Add a dish from the menu.</p>`;
+  const [type, text] = (state.couponMsg || "|").split("|");
+  return `${lines}
+  ${checkout ? "" : `<div class="coupon"><input id="cp" placeholder="Coupon code" value="${esc(state.coupon||"")}" aria-label="Coupon code"><button id="cpBtn">Apply</button></div><div class="msg ${type}">${esc(text||"")}</div>`}
+  <div class="sum">
+    <div><span>Subtotal</span><span>${money(t.sub)}</span></div>
+    ${t.discount ? `<div><span>Discount</span><span>−${money(t.discount)}</span></div>` : ""}
+    <div><span>Delivery</span><span>${t.delivery ? money(t.delivery) : "Free"}</span></div>
+    <div><span>GST (5%)</span><span>${money(t.tax)}</span></div>
+    <div class="total"><span>Total</span><span>${money(t.total)}</span></div>
+  </div>`;
+}
+
+function menuView(){
+  const items = MENU.filter(m => (state.cat==="All" || m.cat===state.cat) && m.name.toLowerCase().includes(state.q.toLowerCase()));
+  return `<section>
+    <div class="hero"><h2>Hungry? Order in minutes.</h2><p>Try code WELCOME10 for 10% off.</p></div>
+    <div class="tools"><input id="search" type="search" placeholder="Search dishes" value="${esc(state.q)}" aria-label="Search dishes">
+      ${CATS.map(c => `<button class="chip" data-cat="${c}" aria-pressed="${c===state.cat}">${c}</button>`).join("")}</div>
+    <div class="grid">${items.map(m => {
+      const q = state.cart[m.id] || 0;
+      return `<article class="item"><div class="em" aria-hidden="true">${m.em}</div>
+        <h3><span class="${m.veg?"veg":"nv"}" title="${m.veg?"Vegetarian":"Non-vegetarian"}"></span>${esc(m.name)}</h3>
+        <p>${esc(m.desc)}</p>
+        <div class="row"><strong>${money(m.price)}</strong>${q ? `<span class="qty"><button data-d="-1" data-id="${m.id}" aria-label="Remove one">−</button><span>${q}</span><button data-d="1" data-id="${m.id}" aria-label="Add one">+</button></span>` : `<button class="add" data-d="1" data-id="${m.id}">Add</button>`}</div></article>`;
+    }).join("") || `<p class="empty">No dishes match “${esc(state.q)}”. Try another name.</p>`}</div>
+  </section>
+  <aside class="cart ${state.cartOpen?"open":""}" aria-label="Cart"><h2>Your cart</h2>${cartHTML(false)}
+    <button class="primary" id="goCheckout" ${count()?"":"disabled"}>Go to checkout</button>
+    <button class="chip" id="closeCart" style="margin-top:8px;width:100%">Keep browsing</button></aside>`;
+}
+
+function checkoutView(){
+  return `<section class="card"><h2 style="margin-top:0">Delivery details</h2>
+    <form id="co" novalidate>
+      <label for="nm">Full name</label><input id="nm" autocomplete="name">
+      <label for="ph">Mobile number</label><input id="ph" inputmode="numeric" maxlength="10" autocomplete="tel">
+      <label for="ad">Delivery address</label><input id="ad" autocomplete="street-address">
+      <label for="pay">Payment method</label>
+      <select id="pay"><option>Cash on delivery</option><option>UPI</option><option>Card</option></select>
+      <p class="err" id="err" role="alert"></p>
+      <button class="primary" type="submit">Place order</button>
+      <button class="chip" type="button" id="back" style="margin-top:8px;width:100%">Back to menu</button>
+    </form></section>
+    <aside class="cart" style="transform:none;position:static"><h2>Order summary</h2>${cartHTML(true)}</aside>`;
+}
+
+function trackView(){
+  const o = orders.find(x => x.id === state.tracking);
+  if (!o) return `<p class="empty">Order not found.</p>`;
+  return `<section class="card"><h2 style="margin-top:0">${o.step >= 3 ? "Order delivered" : "Order confirmed"}</h2>
+    <p>Order <strong>${o.id}</strong> for ${esc(o.name)} · ${esc(o.pay)} · ${money(o.total)}</p>
+    <ul class="steps" aria-live="polite">${STEPS.map((s,i) => `<li class="${i<=o.step?"done":""}">${s}</li>`).join("")}</ul>
+    <p class="empty">${o.items.map(i => `${i.q} × ${esc(i.name)}`).join(", ")}</p>
+    <button class="primary" id="back">Order something else</button></section>`;
+}
+
+function ordersView(){
+  return `<section style="grid-column:1/-1"><h2>My orders</h2>${orders.length ? orders.slice().reverse().map(o =>
+    `<div class="card" style="margin-bottom:10px"><div class="row"><strong>${o.id}</strong><span>${money(o.total)}</span></div>
+     <div class="empty">${new Date(o.time).toLocaleString("en-IN")} · ${STEPS[o.step]}</div>
+     <div>${o.items.map(i => `${i.q} × ${esc(i.name)}`).join(", ")}</div>
+     <button class="chip" data-track="${o.id}" style="margin-top:8px">View status</button></div>`).join("")
+    : `<p class="empty">No orders yet. Pick something tasty from the menu.</p>`}</section>`;
+}
+
+/* ---------- Render & events ---------- */
+function render(){
+  const main = $("#main");
+  main.className = (state.view==="menu") ? "two" : "";
+  main.innerHTML = state.view==="menu" ? menuView() : state.view==="checkout" ? checkoutView() : state.view==="track" ? trackView() : ordersView();
+  $("#cartBtn").textContent = `Cart (${count()})`;
+  $("#tabMenu").setAttribute("aria-current", state.view!=="orders");
+  $("#tabOrders").setAttribute("aria-current", state.view==="orders");
+  const s = $("#search"); if (s && state.focusSearch){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); state.focusSearch = false; }
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.id) return change(t.dataset.id, +t.dataset.d);
+  if (t.dataset.cat){ state.cat = t.dataset.cat; return render(); }
+  if (t.dataset.track){ state.tracking = t.dataset.track; state.view = "track"; return render(); }
+  switch (t.id){
+    case "cpBtn": return applyCoupon();
+    case "goCheckout": state.view = "checkout"; state.cartOpen = false; return render();
+    case "closeCart": state.cartOpen = false; return render();
+    case "cartBtn": state.view = "menu"; state.cartOpen = true; return render();
+    case "back": state.view = "menu"; return render();
+    case "tabMenu": state.view = "menu"; return render();
+    case "tabOrders": state.view = "orders"; return render();
+  }
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "search"){ state.q = e.target.value; state.focusSearch = true; render(); }
+});
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#nm").value.trim(), ph = $("#ph").value.trim(), ad = $("#ad").value.trim();
+  const err = $("#err");
+  if (name.length < 2) return err.textContent = "Enter your full name.";
+  if (!/^[6-9]\d{9}$/.test(ph)) return err.textContent = "Enter a valid 10-digit mobile number.";
+  if (ad.length < 8) return err.textContent = "Enter a complete delivery address.";
+  if (!count()) return err.textContent = "Your cart is empty.";
+  const t = totals();
+  const order = {
+    id: "TT" + Date.now().toString().slice(-6), name, phone: ph, address: ad, pay: $("#pay").value,
+    items: Object.entries(state.cart).map(([id,q]) => ({name: MENU.find(m => m.id==id).name, q})),
+    total: t.total, time: Date.now(), step: 0
+  };
+  orders.push(order); store.set("tt_orders", orders);
+  state.cart = {}; state.coupon = null; state.couponMsg = "";
+  state.tracking = order.id; state.view = "track"; render();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    order.step++; store.set("tt_orders", orders);
+    if (order.step >= 3) clearInterval(timer);
+    if (state.view === "track" && state.tracking === order.id) render();
+  }, 4000);
+});
+render();
+</script>
+</body>
+</html>
